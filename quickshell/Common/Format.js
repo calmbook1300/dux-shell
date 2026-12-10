@@ -32,12 +32,13 @@ function formatRateCompact(bytesPerSec, abbreviated, oneDecimal) {
     return abbreviated ? shown + units[unit] : shown + " " + units[unit] + "B/s";
 }
 
-function formatBytes(bytes, iec) {
+function formatBytes(bytes, iec, preferShorter) {
     if (iec) {
         const units = ["B", "KiB", "MiB", "GiB", "TiB"];
         let value = bytes;
         let i = 0;
-        while (value >= 1024 && i < units.length - 1) {
+        let boundary = preferShorter ? 100 : 1024;
+        while (value >= boundary && i < units.length - 1) {
             value /= 1024;
             i++;
         }

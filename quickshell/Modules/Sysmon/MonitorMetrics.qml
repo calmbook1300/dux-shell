@@ -69,6 +69,7 @@ Singleton {
     // Widest sizes and compact rate the bar widget formats, for the width it reserves.
     readonly property var sizeSamples: ({
             "bytes": "1000.0 MiB",
+            "shortBytes": "88.8 GiB",
             "mount": "1000.0G",
             "drive": "1000 GB",
             "compactRate": "888 MB/s"

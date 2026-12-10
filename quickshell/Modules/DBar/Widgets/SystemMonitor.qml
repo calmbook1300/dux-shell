@@ -201,9 +201,9 @@ BasePill {
             return "";
         const type = typeOf(m);
         if (type === "memory")
-            return Format.formatBytes(DgopService.usedMemoryKB * 1024, true);
+            return Format.formatBytes(DgopService.usedMemoryKB * 1024, true, true);
         const kb = SysmonService.activeGpu(SysmonService.parseKey(m.device).id)?.memoryUsed;
-        return kb != null ? Format.formatBytes(kb * 1024, true) : "";
+        return kb != null ? Format.formatBytes(kb * 1024, true, true) : "";
     }
 
     function narrowSize(t) {
@@ -283,7 +283,7 @@ BasePill {
         const kind = SysmonCatalog.valueDef(typeOf(m), id)?.kind ?? "";
         const samples = MonitorMetrics.sizeSamples;
         if (showsSize(m, id))
-            return narrow ? narrowSize(samples.bytes) : samples.bytes;
+            return narrow ? narrowSize(samples.bytes) : samples.shortBytes;
         if (kind === "rate")
             return narrow || m.compact !== true ? MonitorMetrics.reserveFor("rate", narrow) : samples.compactRate;
         if (typeOf(m) === "disk" && id === "space" && m.diskMode > 0) {
