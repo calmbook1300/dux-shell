@@ -20,9 +20,9 @@ BasePill {
     readonly property bool playerAvailable: activePlayer !== null
     property bool editingBar: false
     readonly property bool editingPlaceholder: editingBar && !playerAvailable
-    readonly property bool shown: playerAvailable || editingPlaceholder
     readonly property bool _hoverPreview: MprisController.isFirefoxYoutubeHoverPreview(activePlayer)
     readonly property bool _isPlaying: !!activePlayer && activePlayer.playbackState === 1 && !_hoverPreview
+    readonly property bool shown: _isPlaying || editingPlaceholder
 
     readonly property bool __isChromeBrowser: {
         if (!activePlayer?.identity)
