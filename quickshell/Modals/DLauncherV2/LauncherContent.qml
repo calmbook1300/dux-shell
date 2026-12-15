@@ -131,7 +131,7 @@ FocusScope {
             }
         }
 
-        if (controller.activeFolderId && controller.handleFolderKey(event)) {
+        if (controller.activeFolderId ? controller.handleFolderKey(event) : !actionPanel.expanded && resultsList.handleExpandedKey(event)) {
             event.accepted = true;
             return;
         }
@@ -159,7 +159,7 @@ FocusScope {
                 controller.closeLauncherFolder();
                 return;
             }
-            if (controller.clearPluginFilter())
+            if (controller.collapseExpanded() || controller.clearPluginFilter())
                 return;
             if (root.parentModal?.attemptUserCancel)
                 root.parentModal.attemptUserCancel();
@@ -274,8 +274,11 @@ FocusScope {
             }
             if (actionPanel.expanded && actionPanel.selectedActionIndex > 0) {
                 actionPanel.executeSelectedAction();
+            } else if (controller.searchMode === "dmenu" && hasCtrl) {
+                if (!controller.acceptDmenuCustomText())
+                    controller.executeSelected(hasCtrl);
             } else {
-                controller.executeSelected(!!(event.modifiers & Qt.ControlModifier));
+                controller.executeSelected(hasCtrl);
             }
             return;
         case Qt.Key_Menu:
@@ -451,8 +454,11 @@ FocusScope {
                             controller.executeFolderSelected();
                         } else if (actionPanel.expanded && actionPanel.selectedActionIndex > 0) {
                             actionPanel.executeSelectedAction();
+                        } else if (controller.searchMode === "dmenu" && (event.modifiers & Qt.ControlModifier)) {
+                            if (!controller.acceptDmenuCustomText())
+                                controller.executeSelected(true);
                         } else {
-                            controller.executeSelected();
+                            controller.executeSelected(!!(event.modifiers & Qt.ControlModifier));
                         }
                         event.accepted = true;
                     }

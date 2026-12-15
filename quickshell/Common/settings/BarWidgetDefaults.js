@@ -166,6 +166,8 @@ var DEFAULTS = {
         clockCompactMode: false,
         clockDateOrder: "timeFirst",
         clockShowTimezone: false,
+        clockSecondaryTimezone: "",
+        clockSecondaryTimezoneLabel: "",
         clockNotificationBadge: false,
         clockClickAction: "dash",
         clockClickCommand: "",
@@ -274,6 +276,11 @@ var DEFAULTS = {
         keyboardLayoutNameCompactMode: false,
         keyboardLayoutNameShowIcon: false,
         keyboardLayoutNameLabelOverrides: {}
+    },
+    input_method_name: {
+        inputMethodNameShowName: true,
+        inputMethodNameShortMode: false,
+        inputMethodNameShowIcon: false
     },
     sysmon: {
         metrics: [

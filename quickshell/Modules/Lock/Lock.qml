@@ -32,7 +32,7 @@ Scope {
                 abandonCapture();
             return;
         }
-        entranceFrames = ({});
+        dropEntrance();
         if (!releasing)
             return;
         releaseDeadline.stop();
@@ -61,6 +61,7 @@ Scope {
 
     property bool capturing: false
     property var entranceFrames: ({})
+    readonly property bool entranceShowing: Object.keys(entranceFrames).length > 0
     property bool entranceTooSlow: false
     readonly property bool entranceUsable: SettingsData.lockScreenAnimations && !entranceTooSlow && !Theme.reduceMotion && !IdleService.monitorsOff && CompositorService.supportsLockEntrance
 
@@ -89,6 +90,11 @@ Scope {
         const frames = Object.assign({}, entranceFrames);
         delete frames[screenName];
         entranceFrames = frames;
+    }
+
+    function dropEntrance() {
+        entranceLifetime.stop();
+        entranceFrames = ({});
     }
 
     function dropCurtains() {
@@ -408,7 +414,8 @@ Scope {
 
     Pam {
         id: sharedPam
-        lockSecured: root.shouldLock && sessionLock.secure
+        // Starting the fingerprint session forks the shell, which would freeze the entrance mid-fade.
+        lockSecured: root.shouldLock && sessionLock.secure && !root.entranceShowing
         buffer: root.sharedPasswordBuffer
         onUnlockRequested: root.unlock()
     }
@@ -433,7 +440,7 @@ Scope {
 
             onReleasingChanged: {
                 if (releasing)
-                    root.grabCurtainFrame(scene, screen, color, Qt.size(width, height));
+                    root.grabCurtainFrame(scene, screen, isActiveScreen ? "transparent" : color, Qt.size(width, height));
             }
 
             readonly property bool showBlurredInactive: {
@@ -445,7 +452,8 @@ Scope {
                 return !!wallpaper && !wallpaper.startsWith("#");
             }
 
-            color: isActiveScreen ? "transparent" : SettingsData.lockScreenInactiveColor
+            // The compositor's locked background, red on niri, shows through any pixel left transparent.
+            color: isActiveScreen ? Theme.screenOffColor : Theme.withAlpha(SettingsData.lockScreenInactiveColor, 1)
 
             Item {
                 id: scene
@@ -547,6 +555,7 @@ Scope {
             if (!sessionLock.secure)
                 return;
             SessionService.onSessionLockSecured();
+            entranceLifetime.restart();
             IdleService.dismissFadeToLock();
             lockRetryAttempts = 0;
             pendingLock = false;
@@ -686,6 +695,13 @@ Scope {
         id: curtainLifetime
         interval: Theme.expressiveDurations.expressiveFastEffects + Timing.settle
         onTriggered: root.dropCurtains()
+    }
+
+    // The fade is paced by presented frames, so a surface that stops presenting would keep the desktop picture.
+    Timer {
+        id: entranceLifetime
+        interval: Theme.expressiveDurations.expressiveFastEffects + Timing.settle
+        onTriggered: root.dropEntrance()
     }
 
     Timer {

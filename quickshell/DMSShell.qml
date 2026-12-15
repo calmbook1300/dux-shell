@@ -266,7 +266,7 @@ Item {
         PolkitService.polkitAvailable;
         DisplayConfigState.hasOutputBackend;
         PortalService.systemColorScheme;
-        DesktopService.isSystemd;
+        DesktopService.autostartChecking;
         TrashService.count;
         WallpaperCyclingService.cyclingActive;
         ThemeAutoService.active;
@@ -1194,6 +1194,29 @@ Item {
         target: durationPopoutLoader.item
         function onPopoutClosed() {
             PopoutService.unloadDurationPopout();
+        }
+    }
+
+    LazyLoader {
+        id: inputMethodPopoutLoader
+
+        active: false
+        source: "Modules/DBar/Popouts/InputMethodPopout.qml"
+
+        Component.onCompleted: {
+            PopoutService.inputMethodPopoutLoader = inputMethodPopoutLoader;
+        }
+        onItemChanged: {
+            if (!item)
+                return;
+            PopoutService.inputMethodPopout = item;
+        }
+    }
+
+    Connections {
+        target: inputMethodPopoutLoader.item
+        function onPopoutClosed() {
+            PopoutService.unloadInputMethodPopout();
         }
     }
 

@@ -520,12 +520,17 @@ Item {
                         }
                     }
 
-                    DLoadingIndicator {
+                    Loader {
+                        id: morphIndicator
+
+                        readonly property real indicatorSize: parent.width
+
                         anchors.centerIn: parent
-                        size: parent.width
-                        contained: true
-                        visible: root.morph && root.authenticating
-                        running: visible
+                        active: root.morph && root.authenticating
+                        sourceComponent: DLoadingIndicator {
+                            size: morphIndicator.indicatorSize
+                            contained: true
+                        }
                     }
 
                     DIcon {
@@ -667,6 +672,10 @@ Item {
                     }
 
                     function deleteWordBackward() {
+                        if (!passwordBox.showPassword) {
+                            deleteToLineStart();
+                            return;
+                        }
                         if (deleteSelection())
                             return;
                         clampCursorPosition();
@@ -1049,7 +1058,7 @@ Item {
                 LockActionButton {
                     id: revealButton
 
-                    activeFocusOnTab: false
+                    focusPolicy: Qt.NoFocus
                     Accessible.name: parent.showPassword ? I18n.tr("Hide password") : I18n.tr("Show password")
 
                     anchors.right: virtualKeyboardButton.visible ? virtualKeyboardButton.left : (securityKeyButton.visible ? securityKeyButton.left : (enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)))
@@ -1065,7 +1074,7 @@ Item {
                 LockActionButton {
                     id: securityKeyButton
 
-                    activeFocusOnTab: false
+                    focusPolicy: Qt.NoFocus
 
                     anchors.right: enterButton.visible ? enterButton.left : (loadingSpinner.visible ? loadingSpinner.left : parent.right)
                     anchors.rightMargin: 0
@@ -1080,6 +1089,8 @@ Item {
 
                 LockActionButton {
                     id: virtualKeyboardButton
+
+                    focusPolicy: Qt.TabFocus
                     Keys.onEscapePressed: {
                         keyboardController.hide();
                         passwordField.forceActiveFocus();
@@ -1131,20 +1142,21 @@ Item {
                         }
                     }
 
-                    DLoadingIndicator {
+                    Loader {
                         anchors.centerIn: parent
-                        size: Theme.iconSize
-                        contained: root.style === "expressive"
-                        color: root.style === "expressive" ? Theme.onPrimaryContainer : root.accentColor
-                        visible: (root.pam?.authBusy ?? false) && !root.unlocking
-                        running: visible
+                        active: (root.pam?.authBusy ?? false) && !root.unlocking
+                        sourceComponent: DLoadingIndicator {
+                            size: Theme.iconSize
+                            contained: root.style === "expressive"
+                            color: root.style === "expressive" ? Theme.onPrimaryContainer : root.accentColor
+                        }
                     }
                 }
 
                 LockActionButton {
                     id: enterButton
 
-                    activeFocusOnTab: false
+                    focusPolicy: Qt.NoFocus
                     Accessible.name: I18n.tr("Unlock", "verb, lock screen submit button")
 
                     anchors.right: parent.right
